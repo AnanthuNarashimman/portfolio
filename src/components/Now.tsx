@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { now, type NowKind } from '../data/now'
+import { newLaptop, now, noLaptop, type NowKind } from '../data/now'
 import { profile } from '../data/profile'
 import { fetchGitHubActivity, monthStats, mostPushed, streaks, type Day, type GitHubActivity } from '../lib/github'
+import { DeadLaptop, NewLaptopCard, NewLaptopMark, NoLaptopCard } from './NoLaptop'
 import './now.css'
 
 /*
@@ -52,7 +53,9 @@ const GLYPHS = {
   contributing: ['.##.##.', '#######', '#######', '#######', '.#####.', '..###..', '...#...'], // heart
   building: ['.####..', '######.', '.####..', '...#...', '...#...', '...#...', '...#...'], // hammer
   learning: ['.......', '##...##', '###.###', '###.###', '###.###', '##.#.##', '.#...#.'], // book
-  interviewing: ['...####', '.....##', '....#.#', '...#..#', '..#....', '.#.....', '#......'], // arrow up and right
+  joy: ['.......', '.#####.', '.#...#.', '.#...#.', '.#####.', '.......', '#######'], // laptop
+  catchup: ['#.#####', '.......', '#.#####', '.......', '#.#####', '.......', '#.###..'], // to-do list
+  next: ['...####', '.....##', '....#.#', '...#..#', '..#....', '.#.....', '#......'], // arrow up and right
   calendar: ['.#...#.', '#######', '#.....#', '#.#.#.#', '#.....#', '#.#.#.#', '#######'],
   check: ['......#', '.....##', '#...##.', '##.##..', '.###...', '..#....', '.......'],
   flame: ['...#...', '..##...', '.####..', '.#####.', '##.###.', '##..##.', '.####..'],
@@ -76,7 +79,9 @@ const KIND: Record<NowKind, { label: string; tile: string; text: string }> = {
   contributing: { label: 'Open source', tile: 'bg-ink text-accent-300 dark:bg-accent-50 dark:text-accent-700', text: 'text-ink/70 dark:text-accent-100/70' },
   building: { label: 'Building', tile: 'bg-accent-400 text-ink', text: 'text-accent-500 dark:text-accent-400' },
   learning: { label: 'Learning', tile: 'bg-accent-200 text-accent-800', text: 'text-accent-800 dark:text-accent-200' },
-  interviewing: { label: 'Next step', tile: 'bg-accent-700 text-accent-100', text: 'text-accent-700 dark:text-accent-300' },
+  joy: { label: 'Joy', tile: 'bg-accent-300 text-accent-800', text: 'text-accent-800 dark:text-accent-300' },
+  catchup: { label: 'Catching up', tile: 'bg-accent-200 text-accent-800', text: 'text-accent-800 dark:text-accent-200' },
+  next: { label: 'Next step', tile: 'bg-accent-700 text-accent-100', text: 'text-accent-700 dark:text-accent-300' },
 }
 
 function Panel({
@@ -332,6 +337,8 @@ const LEVEL = [
   'fill-accent-800 dark:fill-[#ff5a3c]',
 ]
 
+const isNoLaptop = (d: Day) => !d.count && d.date >= noLaptop.from && d.date <= noLaptop.to
+
 function Heatmap({ data }: { data: GitHubActivity }) {
   const { days, events, eventsSince } = data
   const [active, setActive] = useState<number | null>(null)
@@ -360,6 +367,19 @@ function Heatmap({ data }: { data: GitHubActivity }) {
     return { ...s, max, total: days.reduce((a, d) => a + d.count, 0), best: days.find((d) => d.count === max) }
   }, [days])
 
+  // The laptop-less weeks: where they sit on the grid, and how long they lasted
+  const gap = useMemo(() => {
+    const cells = layout.cells.filter((c) => isNoLaptop(c.d))
+    if (cells.length < 21) return null // too few left on the graph to fit the drawing
+    const x0 = cells[0].x
+    const x1 = cells[cells.length - 1].x + CELL
+    const day = (c: (typeof cells)[number]) => fmt(c.d.date, { month: 'short', day: 'numeric' })
+    return { x0, x1, days: cells.length, range: `${day(cells[0])} – ${day(cells[cells.length - 1])}` }
+  }, [layout])
+  const inGap = gap !== null && active !== null && isNoLaptop(days[active])
+  const gold = layout.cells.find((c) => c.d.date === newLaptop)
+  const onGold = active !== null && days[active].date === newLaptop
+
   // Phones show the latest weeks first
   useEffect(() => {
     const el = scroller.current
@@ -375,12 +395,23 @@ function Heatmap({ data }: { data: GitHubActivity }) {
     if (!t || !w || !c) return
     const wr = w.getBoundingClientRect()
     const cr = c.getBoundingClientRect()
+    const g = inGap ? w.querySelector('[data-gap]')?.getBoundingClientRect() : onGold ? cr : null
+    if (g) {
+      // The laptop cards are tall, so they sit beside their cells (and the gap's stays put across all of it)
+      const before = g.left - wr.left - t.offsetWidth - 12
+      const after = g.right - wr.left + 12
+      const x = before < 0 && after + t.offsetWidth <= wr.width ? after : Math.max(0, before)
+      t.style.left = `${x}px`
+      t.style.top = `${Math.max(-16, Math.min(g.top - wr.top + (g.height - t.offsetHeight) / 2, wr.height - t.offsetHeight + 12))}px`
+      t.style.visibility = 'visible'
+      return
+    }
     const left = Math.min(Math.max(cr.left - wr.left + cr.width / 2 - t.offsetWidth / 2, 0), wr.width - t.offsetWidth)
     const above = cr.top - wr.top - t.offsetHeight - 8
     t.style.left = `${left}px`
     t.style.top = `${above >= -24 ? above : cr.bottom - wr.top + 8}px`
     t.style.visibility = 'visible'
-  }, [active])
+  }, [active, inGap, onGold])
 
   const onKey = (e: KeyboardEvent) => {
     const move = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key]
@@ -422,16 +453,49 @@ function Heatmap({ data }: { data: GitHubActivity }) {
               {label}
             </text>
           ))}
-          {layout.cells.map(({ d, x, y }, i) => (
-            <rect key={d.date} data-i={i} x={x} y={y} width={CELL} height={CELL} className={LEVEL[d.level]} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} />
-          ))}
-          {cell && <rect x={cell.x - 1.5} y={cell.y - 1.5} width={CELL + 3} height={CELL + 3} fill="none" strokeWidth={1.5} className="pointer-events-none stroke-ink dark:stroke-accent-50" />}
+          {layout.cells.map(({ d, x, y }, i) =>
+            gap && isNoLaptop(d) ? (
+              // Hollow, dashed and shimmering diagonally: something's up here, hover to find out
+              <rect
+                key={d.date}
+                data-i={i}
+                x={x + 0.5}
+                y={y + 0.5}
+                width={CELL - 1}
+                height={CELL - 1}
+                strokeDasharray="3 1.5"
+                className="now-missing cursor-help fill-[#fffaf5] stroke-accent-600 dark:fill-[#241412] dark:stroke-accent-300"
+                style={{ animationDelay: `${((x - gap.x0 + y - TOP) / STEP) * 0.12}s` }}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => setActive(i)}
+              />
+            ) : (
+              <rect key={d.date} data-i={i} x={x} y={y} width={CELL} height={CELL} className={LEVEL[d.level]} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} />
+            ),
+          )}
+          {gold && <NewLaptopMark x={gold.x} y={gold.y} size={CELL} />}
+          {gap && (
+            <>
+              <rect data-gap x={gap.x0} y={TOP} width={gap.x1 - gap.x0} height={7 * STEP - 2} fill="none" className="pointer-events-none" />
+              {inGap && <DeadLaptop cx={(gap.x0 + gap.x1) / 2} cy={TOP + (7 * STEP - 2) / 2} />}
+            </>
+          )}
+          {cell && !inGap && <rect x={cell.x - 1.5} y={cell.y - 1.5} width={CELL + 3} height={CELL + 3} fill="none" strokeWidth={1.5} className="pointer-events-none stroke-ink dark:stroke-accent-50" />}
         </svg>
       </div>
 
       {active !== null && (
         <div ref={tip} role="status" className="pointer-events-none absolute top-0 left-0 z-20 w-max max-w-[17rem]" style={{ visibility: 'hidden' }}>
-          <DayTip days={days} i={active} events={events} eventsSince={eventsSince} runAt={stats.runAt} max={stats.max} />
+          {inGap ? (
+            <NoLaptopCard range={gap.range} days={gap.days} />
+          ) : onGold ? (
+            <NewLaptopCard
+              date={fmt(newLaptop, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+              note={days[active].count ? plural(days[active].count, 'contribution') : undefined}
+            />
+          ) : (
+            <DayTip days={days} i={active} events={events} eventsSince={eventsSince} runAt={stats.runAt} max={stats.max} />
+          )}
         </div>
       )}
 

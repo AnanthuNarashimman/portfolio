@@ -37,3 +37,62 @@
   from { transform: translateX(-24px); }
   to { transform: translateX(24px); }
 }
+
+/* "No laptop" easter egg on the heatmap (NoLaptop.tsx). Everything moves in whole pixel steps. */
+.now-missing { animation: now-missing 3.2s steps(4, end) infinite backwards; }
+@keyframes now-missing {
+  0%, 45%, 100% { stroke-opacity: 0.35; }
+  20% { stroke-opacity: 1; }
+}
+
+.now-glitch { animation: now-glitch 0.9s steps(1, end) infinite; }
+@keyframes now-glitch {
+  0%, 100% { transform: translateX(0); }
+  70% { transform: translateX(1px); }
+  80% { transform: translateX(-1px); }
+  90% { transform: translateX(0); }
+}
+
+.now-type { animation: now-type 0.3s steps(1, end) infinite; }
+.now-type-alt { animation-delay: -0.15s; }
+@keyframes now-type {
+  50% { transform: translateY(-1px); }
+}
+
+.now-ghost { animation: now-blink 1.2s steps(1, end) infinite; }
+.now-ghost-alt { animation-delay: -0.6s; }
+
+.now-tumble { animation: now-tumble 4s steps(68, end) infinite; }
+@keyframes now-tumble {
+  from { transform: translateX(61px); }
+  to { transform: translateX(-7px); }
+}
+.now-roll {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: now-roll 0.8s steps(4, end) infinite;
+}
+@keyframes now-roll {
+  to { transform: rotate(-360deg); }
+}
+
+/* New laptop day */
+.now-gold { animation: now-gold 1.6s steps(4, end) infinite; }
+@keyframes now-gold {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.6; }
+}
+.now-hop { animation: now-hop 0.8s steps(1, end) infinite; }
+@keyframes now-hop {
+  50% { transform: translateY(-1px); }
+}
+.now-confetti { animation: now-confetti 1.6s steps(12, end) infinite; }
+@keyframes now-confetti {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(20px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-gold, .now-hop, .now-confetti, .now-missing, .now-glitch, .now-type, .now-ghost, .now-roll { animation: none; }
+  .now-tumble { animation: none; transform: translateX(50px); }
+}
