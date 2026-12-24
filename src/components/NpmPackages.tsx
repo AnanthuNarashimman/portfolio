@@ -51,10 +51,20 @@ function PackageTile({ pkg }: { pkg: NpmPackage }) {
       </div>
       <p className="mt-1.5 text-sm leading-relaxed text-accent-100/85">{pkg.oneLiner}</p>
 
-      <div className="mt-auto flex items-center gap-4 pt-4">
-        <div className="min-w-0 flex-1">
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-4">
+        <div className="min-w-0 flex-1 basis-52">
           <InstallCommand name={pkg.name} />
         </div>
+        <a
+          href={`https://shipstat.ananthu.xyz/${pkg.name}`}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${pkg.name} download stats on shipstat`}
+          className="group/link inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-accent-200 hover:text-accent-50"
+        >
+          Stats
+          <ArrowUpRight className="size-4 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+        </a>
         <a
           href={pkg.npm}
           target="_blank"
