@@ -1,0 +1,120 @@
+/* Valley Fighter banner: one 6s loop shared by both fighters, the VS and the hit spark */
+
+.vf-stage {
+  background-position: center bottom;
+  background-size: cover;
+}
+.vf-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(8 20 40 / 0.86) 0 28%, rgb(8 20 40 / 0.35) 44%, transparent 58%);
+}
+.vf-name {
+  font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  text-shadow: 1.5px 1.5px 0 #0b1526;
+}
+.vf-ring {
+  container-type: inline-size;
+}
+
+/* Sits between the fighters until Flash charges in */
+.vf-vs {
+  position: absolute;
+  left: 51cqw;
+  top: 50%;
+  translate: -50% -50%;
+  font: italic 900 clamp(11px, 9cqw, 18px) / 1 system-ui, 'Segoe UI', Arial, sans-serif;
+  color: #ffd23c;
+  -webkit-text-stroke: 3px #0b1526;
+  paint-order: stroke fill;
+  animation: vf-vs 6s steps(4) infinite;
+}
+
+/* Sprite strips: Flash has 4 frames (stance, breathe, run, kick), Volt 3 (stance, breathe, hit) */
+.vf-flash,
+.vf-volt {
+  position: absolute;
+  bottom: 3px;
+  background-image: var(--sheet);
+  background-repeat: no-repeat;
+}
+.vf-flash {
+  left: 24cqw;
+  width: 97px;
+  height: 66px;
+  margin-left: -48.5px;
+  background-size: 400% 100%;
+  animation:
+    vf-flash 6s step-end infinite,
+    vf-dash 6s linear infinite;
+}
+.vf-volt {
+  left: 78cqw;
+  width: 89px;
+  height: 64px;
+  margin-left: -44.5px;
+  background-size: 300% 100%;
+  scale: -1 1;
+  animation:
+    vf-volt 6s step-end infinite,
+    vf-knock 6s linear infinite;
+}
+.vf-spark {
+  position: absolute;
+  left: calc(78cqw - 18px);
+  top: 12px;
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(#fff 25%, #ffd23c 45%, #ff7a1a 80%);
+  clip-path: polygon(50% 0, 61% 32%, 95% 15%, 72% 45%, 100% 62%, 66% 64%, 60% 100%, 43% 68%, 10% 88%, 28% 56%, 0 40%, 34% 34%);
+  opacity: 0;
+  animation: vf-spark 6s step-end infinite;
+}
+
+@keyframes vf-flash {
+  0%, 24%, 48% { background-position: 0 0; }
+  12%, 36% { background-position: 33.333% 0; }
+  56% { background-position: 66.667% 0; }
+  63% { background-position: 100% 0; }
+  72% { background-position: 66.667% 0; }
+  80%, 100% { background-position: 0 0; }
+}
+@keyframes vf-dash {
+  0%, 56% { translate: 0; }
+  63%, 72% { translate: calc(54cqw - 43px); }
+  80%, 100% { translate: 0; }
+}
+@keyframes vf-volt {
+  0%, 26%, 50% { background-position: 0 0; }
+  14%, 38% { background-position: 50% 0; }
+  64% { background-position: 100% 0; }
+  76%, 100% { background-position: 0 0; }
+}
+@keyframes vf-knock {
+  0%, 64% { translate: 0; }
+  67%, 74% { translate: 5px; }
+  80%, 100% { translate: 0; }
+}
+@keyframes vf-spark {
+  0% { opacity: 0; }
+  64% { opacity: 1; }
+  68%, 100% { opacity: 0; }
+}
+@keyframes vf-vs {
+  0%, 54% { opacity: 1; scale: 1; }
+  57%, 86% { opacity: 0; scale: 1.6; }
+  90%, 100% { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-flash,
+  .vf-volt,
+  .vf-spark,
+  .vf-vs {
+    animation: none;
+  }
+}
