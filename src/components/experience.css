@@ -50,3 +50,14 @@
   12% { opacity: 1; }
   100% { transform: translateX(-30vw); opacity: 0; }
 }
+
+/* Next level: hazard tape, and a stepped sunset sky behind the building site */
+.exp-hazard {
+  background: repeating-linear-gradient(-45deg, #17120f 0 10px, #ffcd11 10px 20px);
+}
+.exp-site {
+  background: linear-gradient(#ffe7a6 0 22%, #ffd9a0 22% 42%, #ffc894 42% 60%, #ffb488 60% 76%, #f79c78 76%);
+}
+.dark .exp-site {
+  background: linear-gradient(#2a1220 0 22%, #3d1722 22% 42%, #561d22 42% 60%, #742820 60% 76%, #94391f 76%);
+}

@@ -1,5 +1,6 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { experience, type Experience as Exp } from '../data/experience'
+import BuildSite from './BuildSite'
 import PixelIcon from './PixelIcon'
 import type { PixelIconName } from './pixelIcons'
 import './experience.css'
@@ -51,8 +52,8 @@ function Node({ current }: { current?: boolean }) {
   )
 }
 
-/** Pixel-art icon tile for the organisation */
-function IconTile({ icon, current }: { icon: PixelIconName; current?: boolean }) {
+/** Tile for the organisation: its logo if there is one, otherwise a pixel-art icon */
+function IconTile({ icon, logo, current }: { icon?: PixelIconName; logo?: string; current?: boolean }) {
   return (
     <span className="relative inline-flex shrink-0">
       <span aria-hidden="true" className="pixel-corners absolute inset-0 translate-x-1 translate-y-1 bg-accent-900/40" style={px(4)} />
@@ -62,7 +63,7 @@ function IconTile({ icon, current }: { icon: PixelIconName; current?: boolean })
         }`}
         style={px(4)}
       >
-        <PixelIcon name={icon} className="size-8" />
+        {logo ? <img src={logo} alt="" className="size-full" /> : icon && <PixelIcon name={icon} className="size-8" />}
       </span>
     </span>
   )
@@ -183,7 +184,7 @@ function Card({ item, level, total, last }: { item: Exp; level: number; total: n
 
             <div className="relative p-6 sm:p-7">
               <div className="flex items-start gap-4">
-                <IconTile icon={item.icon} current={item.current} />
+                <IconTile icon={item.icon} logo={item.logo} current={item.current} />
                 <div className="min-w-0">
                   <h3 className="font-display text-2xl leading-tight font-semibold tracking-[-0.02em] text-ink dark:text-accent-50">{item.role}</h3>
                   <p className="mt-1 text-[15px] font-medium text-accent-700 dark:text-accent-300">
@@ -268,7 +269,53 @@ function Card({ item, level, total, last }: { item: Exp; level: number; total: n
   )
 }
 
-// Read bottom to top: the newest role sits at the top, right under "now"
+/** Top of the ladder: the next role, still a building site */
+function NextLevel({ level }: { level: number }) {
+  return (
+    <li data-reveal className="relative grid grid-cols-1 gap-3 sm:grid-cols-[1.5rem_1fr] sm:gap-8">
+      <span
+        aria-hidden="true"
+        className="absolute top-3 bottom-[-2.5rem] left-1/2 w-[2px] -translate-x-1/2 bg-accent-600/70 sm:top-10 sm:bottom-[calc(-2.5rem-1.75rem)] sm:left-[11px] sm:translate-x-0 dark:bg-accent-500/60"
+      />
+      <div className="relative flex justify-center sm:pt-7">
+        <Node current />
+      </div>
+
+      <div className="relative">
+        <div aria-hidden="true" className="pixel-corners absolute inset-0 translate-x-2 translate-y-2 bg-accent-900/25 dark:bg-black/60" style={px(6)} />
+        <div className="pixel-corners relative bg-[#ffcd11] p-[3px]" style={px(6)}>
+          <div className="card-body pixel-corners relative overflow-hidden" style={px(6)}>
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#ffcd11] px-6 py-2.5 font-mono text-[11px] font-bold tracking-[0.18em] text-[#17120f] uppercase sm:px-7">
+              <span>LVL {String(level).padStart(2, '0')}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="exp-blink size-1.5 bg-[#17120f]" />
+                Now · Build in progress
+              </span>
+            </div>
+            <div aria-hidden="true" className="exp-hazard h-2.5" />
+
+            <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <div className="relative flex flex-col justify-center p-6 sm:p-7">
+                <div aria-hidden="true" className="card-grid pointer-events-none absolute inset-0" />
+                <h3 className="relative font-display text-2xl leading-tight font-semibold tracking-[-0.02em] text-ink dark:text-accent-50">
+                  Next build: heavy duty.
+                </h3>
+                <p className="relative mt-2 text-[15px] leading-relaxed text-muted dark:text-accent-100/75">
+                  New codebase, tougher terrain. Compiling now.
+                </p>
+              </div>
+              <div className="exp-site">
+                <BuildSite className="h-[168px] sm:h-[224px]" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+// Read bottom to top: the newest role sits at the top, right under the next level
 const LADDER = [...experience].reverse()
 
 export default function Experience() {
@@ -289,19 +336,8 @@ export default function Experience() {
         </div>
 
         <div className="relative mt-12">
-          {/* "Now" marker at the top of the ladder */}
-          <div className="relative mb-10 flex flex-col-reverse items-center gap-3 sm:flex-row sm:gap-4 sm:pl-[3px]">
-            <span
-              aria-hidden="true"
-              className="absolute bottom-[-2.5rem] left-1/2 h-[calc(2.5rem+9px)] w-[2px] -translate-x-1/2 bg-accent-600/70 sm:top-[9px] sm:bottom-auto sm:left-[11px] sm:h-[calc(2.5rem+2.5rem)] sm:translate-x-0 dark:bg-accent-500/60"
-            />
-            <span aria-hidden="true" className="relative grid size-[18px] place-items-center">
-              <span className="exp-pulse absolute inset-0 bg-accent-500/50" />
-              <span className="relative size-[18px] bg-accent-600" />
-            </span>
-            <span className="font-mono text-xs tracking-[0.2em] text-accent-700 uppercase dark:text-accent-300">Now · still shipping</span>
-          </div>
           <ol className="relative space-y-10">
+            <NextLevel level={experience.length + 1} />
             {LADDER.map((e) => {
               const level = experience.indexOf(e) + 1
               return <Card key={e.org} item={e} level={level} total={experience.length} last={level === 1} />

@@ -1,10 +1,13 @@
 import type { PixelIconName } from '../components/pixelIcons'
+import prasklaLogo from '../assets/orgs/praskla.svg'
+import stealthLogo from '../assets/orgs/stealth.svg'
 
 // Journey, oldest to newest: campus build → client work → founding team
 export type Experience = {
   role: string
   org: string
-  icon: PixelIconName // pixel-art icon for the card's tile
+  icon?: PixelIconName // pixel-art icon for the card's tile
+  logo?: string // organisation logo; fills the tile instead of the icon
   dates: string
   meta?: string
   current?: boolean
@@ -35,7 +38,7 @@ export const experience: Experience[] = [
   {
     role: 'Software Engineering Intern',
     org: 'Praskla Technologies',
-    icon: 'window',
+    logo: prasklaLogo,
     dates: 'Jul 2025 – Dec 2025',
     meta: 'Coimbatore',
     summary: 'Owned the entire application side of a client-facing textile CAD desktop app, working directly with clients.',
@@ -51,7 +54,7 @@ export const experience: Experience[] = [
   {
     role: 'Software Engineer Intern',
     org: 'Stealth AI startup',
-    icon: 'robot',
+    logo: stealthLogo,
     dates: 'Aug 2026 – Oct 2026',
     meta: 'Founding team · Bangalore',
     summary: 'Founding-team engineer at a stealth AI startup, across production, backend foundations and voice AI.',
