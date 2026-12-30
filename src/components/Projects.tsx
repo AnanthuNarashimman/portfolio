@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { GithubIcon } from './SocialIcons'
+import FighterBanner from './FighterBanner'
 import NpmPackages from './NpmPackages'
 import './projects.css'
 import type { CSSProperties } from 'react'
@@ -263,6 +264,8 @@ export default function Projects() {
           <ProjectCard key={p.slug} project={p} index={i} />
         ))}
       </div>
+
+      <FighterBanner />
 
       <NpmPackages />
 

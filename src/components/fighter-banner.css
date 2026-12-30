@@ -1,21 +1,23 @@
 /* Valley Fighter banner: one 6s loop shared by both fighters, the VS and the hit spark */
 
+/* --f is Flash's height; everything else in the ring scales from it */
 .vf-stage {
-  background-position: center bottom;
-  background-size: cover;
+  --f: 116px;
 }
-.vf-stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgb(8 20 40 / 0.86) 0 28%, rgb(8 20 40 / 0.35) 44%, transparent 58%);
+@media (min-width: 40rem) {
+  .vf-stage {
+    --f: 178px;
+  }
+}
+.vf-shade {
+  background: linear-gradient(90deg, rgb(8 20 40 / 0.88) 0 26%, rgb(8 20 40 / 0.4) 42%, transparent 56%);
 }
 .vf-name {
   font-family: system-ui, 'Segoe UI', Arial, sans-serif;
   font-style: italic;
   font-weight: 900;
   letter-spacing: 0.01em;
-  text-shadow: 1.5px 1.5px 0 #0b1526;
+  text-shadow: 2px 2px 0 #0b1526;
 }
 .vf-ring {
   container-type: inline-size;
@@ -27,9 +29,9 @@
   left: 51cqw;
   top: 50%;
   translate: -50% -50%;
-  font: italic 900 clamp(11px, 9cqw, 18px) / 1 system-ui, 'Segoe UI', Arial, sans-serif;
+  font: italic 900 clamp(16px, 8cqw, 44px) / 1 system-ui, 'Segoe UI', Arial, sans-serif;
   color: #ffd23c;
-  -webkit-text-stroke: 3px #0b1526;
+  -webkit-text-stroke: 5px #0b1526;
   paint-order: stroke fill;
   animation: vf-vs 6s steps(4) infinite;
 }
@@ -38,15 +40,15 @@
 .vf-flash,
 .vf-volt {
   position: absolute;
-  bottom: 3px;
+  bottom: 5%;
   background-image: var(--sheet);
   background-repeat: no-repeat;
 }
 .vf-flash {
   left: 24cqw;
-  width: 97px;
-  height: 66px;
-  margin-left: -48.5px;
+  width: calc(var(--f) * 1.46);
+  height: var(--f);
+  margin-left: calc(var(--f) * -0.73);
   background-size: 400% 100%;
   animation:
     vf-flash 6s step-end infinite,
@@ -54,9 +56,9 @@
 }
 .vf-volt {
   left: 78cqw;
-  width: 89px;
-  height: 64px;
-  margin-left: -44.5px;
+  width: calc(var(--f) * 1.346);
+  height: calc(var(--f) * 0.966);
+  margin-left: calc(var(--f) * -0.673);
   background-size: 300% 100%;
   scale: -1 1;
   animation:
@@ -65,10 +67,10 @@
 }
 .vf-spark {
   position: absolute;
-  left: calc(78cqw - 18px);
-  top: 12px;
-  width: 24px;
-  height: 24px;
+  left: calc(78cqw - var(--f) * 0.27);
+  bottom: calc(5% + var(--f) * 0.58);
+  width: calc(var(--f) * 0.34);
+  height: calc(var(--f) * 0.34);
   background: radial-gradient(#fff 25%, #ffd23c 45%, #ff7a1a 80%);
   clip-path: polygon(50% 0, 61% 32%, 95% 15%, 72% 45%, 100% 62%, 66% 64%, 60% 100%, 43% 68%, 10% 88%, 28% 56%, 0 40%, 34% 34%);
   opacity: 0;
@@ -85,7 +87,7 @@
 }
 @keyframes vf-dash {
   0%, 56% { translate: 0; }
-  63%, 72% { translate: calc(54cqw - 43px); }
+  63%, 72% { translate: calc(54cqw - var(--f) * 0.65); }
   80%, 100% { translate: 0; }
 }
 @keyframes vf-volt {
@@ -96,7 +98,7 @@
 }
 @keyframes vf-knock {
   0%, 64% { translate: 0; }
-  67%, 74% { translate: 5px; }
+  67%, 74% { translate: calc(var(--f) * 0.07); }
   80%, 100% { translate: 0; }
 }
 @keyframes vf-spark {

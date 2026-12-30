@@ -5,46 +5,50 @@ import valley from '../assets/fighter/valley.webp'
 import volt from '../assets/fighter/volt.webp'
 import './fighter-banner.css'
 
+const px = (n: number) => ({ '--px': `${n}px` }) as CSSProperties
+
 /*
- * What I'm building right now: a tiny, live-looking round of Valley Fighter that links to the game.
+ * What I'm building right now: a wide banner under the featured projects with a button to play Valley Fighter.
  * Uses the game's own stage and sprites; every few seconds Flash runs in and kicks Volt.
  */
-export default function FighterBanner({ className = '' }: { className?: string }) {
+export default function FighterBanner() {
   return (
-    <a
-      href="https://vfighter.vercel.app/"
-      target="_blank"
-      rel="noreferrer"
-      aria-label="Now building: Valley Fighter, a browser fighting game. Play it (opens in a new tab)"
-      className={`group relative block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-300 ${className}`}
-    >
-      <span aria-hidden="true" className="pixel-corners absolute inset-0 translate-x-1 translate-y-1 bg-accent-900/60" />
-      <span
-        aria-hidden="true"
-        className="pixel-corners relative block bg-[#f3e6cf] p-[2px] transition-[translate] duration-150 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-active:translate-x-1 group-active:translate-y-1"
-      >
-        <span className="vf-stage pixel-corners relative flex h-[76px] overflow-hidden" style={{ backgroundImage: `url(${valley})` }}>
-          <span className="vf-title relative z-10 flex w-[118px] shrink-0 flex-col justify-center pl-3.5 text-white">
-            <span className="font-mono text-[9px] font-bold tracking-[0.12em] whitespace-nowrap text-[#ffd23c] uppercase">Now building</span>
-            <span className="vf-name mt-0.5 text-[15px] leading-[1.05] uppercase">
+    <div data-reveal className="relative mx-auto mt-16 max-w-6xl">
+      <span aria-hidden="true" className="pixel-corners absolute inset-0 translate-x-2 translate-y-2 bg-accent-900/25 dark:bg-black/60" style={px(6)} />
+      <div className="pixel-corners relative bg-[#f3e6cf] p-[3px]" style={px(6)}>
+        <div className="vf-stage pixel-corners relative flex h-[164px] overflow-hidden bg-[#0b1526] sm:h-[232px]" style={px(6)}>
+          <img src={valley} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-bottom" />
+          <div className="vf-shade absolute inset-0" />
+
+          <div className="relative z-10 flex w-[41%] shrink-0 flex-col items-start justify-center pl-5 text-white sm:pl-8">
+            <p className="font-mono text-[10px] font-bold tracking-[0.14em] whitespace-nowrap text-[#ffd23c] uppercase sm:text-xs sm:tracking-[0.2em]">Now building</p>
+            <h3 className="vf-name mt-1.5 text-[23px] leading-none uppercase sm:text-[42px]">
               Valley
               <br />
               Fighter
-            </span>
-            <span className="mt-1 inline-flex items-center gap-0.5 text-[11px] leading-none font-bold group-hover:text-[#ffd23c]">
+            </h3>
+            <p className="mt-2.5 hidden text-[15px] leading-snug text-white/85 md:block">A 2D fighting game for the browser, still in the works.</p>
+            <a
+              href="https://vfighter.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Play it: Valley Fighter (opens in a new tab)"
+              className="pixel-corners group mt-3 inline-flex items-center gap-1 bg-[#ffd23c] px-3 py-1.5 text-xs font-bold text-[#0b1526] transition-colors hover:bg-white focus-visible:bg-white focus-visible:outline-none sm:text-sm"
+              style={px(3)}
+            >
               Play it
-              <ArrowUpRight className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </span>
-          </span>
+              <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          </div>
 
-          <span className="vf-ring relative min-w-0 flex-1">
+          <div aria-hidden="true" className="vf-ring relative min-w-0 flex-1">
             <span className="vf-vs">VS</span>
             <span className="vf-volt" style={{ '--sheet': `url(${volt})` } as CSSProperties} />
             <span className="vf-flash" style={{ '--sheet': `url(${flash})` } as CSSProperties} />
             <span className="vf-spark" />
-          </span>
-        </span>
-      </span>
-    </a>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }

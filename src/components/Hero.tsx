@@ -1,7 +1,6 @@
 import { m, type Variants } from 'motion/react'
 import { useIntroDone } from '../lib/intro'
 import { profile } from '../data/profile'
-import FighterBanner from './FighterBanner'
 import PixelButton from './PixelButton'
 import PixelIcon from './PixelIcon'
 import PixelSocialLink from './PixelSocialLink'
@@ -87,9 +86,6 @@ export default function Hero() {
                 <PixelSocialLink key={label} href={href} label={label} pixel={pixel} />
               ))}
             </div>
-
-            {/* What I'm building now: beside the button on desktop, on its own row below lg */}
-            <FighterBanner className="w-full max-w-[21rem] lg:w-auto lg:min-w-[13.5rem] lg:flex-1 xl:ml-2" />
           </div>
         </m.div>
       </m.div>
