@@ -408,13 +408,13 @@ export const npmPackages: NpmPackage[] = [
   {
     name: 'tracetel',
     oneLiner: 'Turns every Composio tool call into an OpenTelemetry span, streamed to Agnost or any OTel backend.',
-    downloads: 983,
+    downloads: 1228,
     npm: 'https://www.npmjs.com/package/tracetel',
   },
   {
     name: '@flash_dev/agent-smith',
     oneLiner: 'A goal-fidelity watchdog for AI coding agents: flags every risky action that contradicts what you said you were building.',
-    downloads: 105,
+    downloads: 201,
     npm: 'https://www.npmjs.com/package/@flash_dev/agent-smith',
   },
 ]
